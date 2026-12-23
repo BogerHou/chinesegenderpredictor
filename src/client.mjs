@@ -75,7 +75,7 @@ function clearResult(){
 }
 document.querySelectorAll('[name="date-mode"]').forEach(input=>input.addEventListener('change',()=>{clearResult();const due=input.value==='due';document.querySelector('#target-label').textContent=due?'Due date':'Conception date';document.querySelector('#target-hint').textContent=due?'The date you expect your baby.':'Your best estimate is fine.';setDate(target,'');}));
 form?.querySelectorAll('[data-date-part]').forEach(input=>{input.addEventListener('input',clearResult);input.addEventListener('change',clearResult);});
-document.querySelector('[data-example]')?.addEventListener('click',()=>{clearResult();setDate(birth,'1995-06-15');const due=document.querySelector('[name="date-mode"]:checked')?.value==='due';setDate(target,due?'2027-01-22':'2026-05-01');form.requestSubmit();});
+document.querySelector('[data-example]')?.addEventListener('click',()=>{clearResult();setDate(birth,form.dataset.exampleBirth||'1995-06-15');const due=document.querySelector('[name="date-mode"]:checked')?.value==='due';setDate(target,due?(form.dataset.exampleDue||'2027-01-22'):(form.dataset.exampleConception||'2026-05-01'));form.requestSubmit();});
 function generateShareCard(prediction,age,month,isLeap,dateText,zodiacName){
   const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
   const ctx=canvas.getContext('2d');const isBoy=prediction==='Boy';
@@ -146,9 +146,26 @@ form?.addEventListener('submit',event=>{
       const zodiacHtml=r.babyZodiac?`<div class="result-zodiac"><span class="zodiac-tag">Baby’s Chinese Zodiac</span><p class="zodiac-title">Year of the ${r.babyZodiac.name} ${r.babyZodiac.emoji}</p><p class="zodiac-traits">${r.babyZodiac.traits}</p></div>`:'';
       let plannerHtml='';
       if(conceptionWindows){
-        const w26=conceptionWindows(birthValue,2026),w27=conceptionWindows(birthValue,2027);
-        const fmtMonths=(list,pred)=>list.filter(w=>w.prediction===pred).map(w=>`${w.leap?'Leap ':''}M${w.month}`).join(', ')||'None';
-        plannerHtml=`<details class="conception-planner"><summary><span class="summary-label"><strong>Plan ahead: 2026 &amp; 2027 conception windows</strong></span><span class="planner-arrow">▼</span></summary><div class="planner-content"><p class="planner-desc">Based on the traditional chart at your lunar age, here are the lunar months predicting a Boy or Girl:</p><div class="planner-grid"><div class="planner-col"><h4>2026 (Lunar Age ${w26[0]?.age||''})</h4><div class="planner-group"><span class="planner-tag boy">Boy</span> <span>${fmtMonths(w26,'Boy')}</span></div><div class="planner-group"><span class="planner-tag girl">Girl</span> <span>${fmtMonths(w26,'Girl')}</span></div></div><div class="planner-col"><h4>2027 (Lunar Age ${w27[0]?.age||''})</h4><div class="planner-group"><span class="planner-tag boy">Boy</span> <span>${fmtMonths(w27,'Boy')}</span></div><div class="planner-group"><span class="planner-tag girl">Girl</span> <span>${fmtMonths(w27,'Girl')}</span></div></div></div></div></details>`;
+        const shortDay=value=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z'));
+        const renderYearColumn=year=>{
+          const list=conceptionWindows(birthValue,year);
+          if(!list.length){
+            return `<div class="planner-col"><h4>${year}</h4><p class="planner-empty">Outside chart range (lunar ages 18 to 45).</p></div>`;
+          }
+          const mainEntry=list.find(w=>w.lunarYear===year)||list.at(-1);
+          const preCny=list.filter(w=>w.lunarYear<year&&w.age!==mainEntry.age);
+          const ageLabel=preCny.length?`Lunar Age ${mainEntry.age}; ${preCny[0].age} before ${shortDay(mainEntry.start)}`:`Lunar Age ${mainEntry.age}`;
+          const fmtList=pred=>{
+            const items=list.filter(w=>w.prediction===pred);
+            if(!items.length)return '<span class="planner-empty">None</span>';
+            return items.map(w=>{
+              const monthTag=`${w.lunarYear<year?`${w.lunarYear} `:''}${w.leap?'Leap ':''}M${w.month}`;
+              return `<span class="planner-chip">${shortDay(w.start)}-${shortDay(w.end)} <small>(${monthTag})</small></span>`;
+            }).join('');
+          };
+          return `<div class="planner-col"><h4>${year} (${ageLabel})</h4><div class="planner-group"><span class="planner-tag boy">Boy</span><div class="planner-list">${fmtList('Boy')}</div></div><div class="planner-group"><span class="planner-tag girl">Girl</span><div class="planner-list">${fmtList('Girl')}</div></div></div>`;
+        };
+        plannerHtml=`<details class="conception-planner"><summary><span class="summary-label"><strong>Plan ahead: 2026 &amp; 2027 conception windows</strong></span><span class="planner-arrow">▼</span></summary><div class="planner-content"><p class="planner-desc">For fun only, not a reliable way to choose a baby's sex. Based on the traditional chart:</p><div class="planner-grid">${renderYearColumn(2026)}${renderYearColumn(2027)}</div></div></details>`;
       }
       result.innerHTML=`<p class="result-label">The traditional chart guesses</p><h2 class="prediction-value">${r.prediction}</h2><p class="result-description">A little folklore, just for fun. Not a medical result.</p><dl class="result-stats"><div><dt>Lunar age at conception</dt><dd>${r.age} years</dd></div><div><dt>Lunar conception month</dt><dd>${r.lunar.leap?'Leap ':''}Month ${r.lunar.month}</dd></div></dl>${zodiacHtml}<p class="result-date">${r.estimated?'Estimated conception':'Conception'}: ${niceDate(r.conception)}<br>Lunar date: ${r.lunar.year}, month ${r.lunar.month}, day ${r.lunar.day}${r.lunar.leap?' (leap month)':''}.</p>${r.lunar.leap?'<p class="result-warning">For a leap month, we use the same month number on the chart. Other charts may follow a different rule.</p>':''}${r.estimated?'<p class="result-warning">We estimated conception from your due date. The actual day may differ.</p>':''}${r.nearBoundary?'<p class="result-warning">Your date is close to the start or end of a lunar month. A different conception estimate may change the guess.</p>':''}<div class="result-actions"><a href="#chinese-gender-chart" data-show-cell>See my chart match</a><button class="text-button" type="button" data-share-card>Share card</button><button class="text-button" type="button" data-copy>Copy text</button><button class="text-button" data-reset type="button">Start over</button></div><p class="copy-status" role="status" hidden></p><aside class="result-party-kit" aria-label="Printable party games"><div class="party-kit-content"><span class="party-kit-tag">Free party kit</span><p class="party-kit-title">Planning a gender reveal?</p><p class="party-kit-sub">Download our free 9-page kit with voting, bingo & prediction cards.</p></div><a class="button secondary small" href="/gender-reveal-games/">Get free games</a></aside>${plannerHtml}`;
       const cell=document.querySelector(`tr[data-age="${r.age}"] td[data-month="${r.lunar.month}"]`);

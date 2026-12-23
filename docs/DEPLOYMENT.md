@@ -1,5 +1,13 @@
 # 部署记录
 
+## 2026-12-23 P0/P1 修复与 2027 体验升级
+
+- 修复备孕窗口规划器（Conception Planner）：按农历新年区分虚岁（如 `Lunar Age 32; 31 before Feb 17`）、为跨年月份标注农历年（如 `2025 M12`），补充公历日期区间及娱乐免责说明，并过滤超出 18–45 虚岁范围的切片。
+- 修复桌面端计算结果展开时左侧标题与表单之间的大块空白（`grid-template-rows: auto 1fr` + 表单 `sticky`），并精简手机端 3 个快捷标签，使主按钮与底部操作在 390×844 首屏完整可见。
+- 修复 GA4 渠道归因：移除清空 `campaign_*` 的硬编码覆盖，恢复自然搜索/引荐来源识别；继续剔除 `page_location` 查询参数与片段，保持隐私边界与同意前不加载 Google 标签。
+- `/chinese-gender-calendar-2027/` 内嵌完整预测器与专属 2027 示例（`Mar 10, 2027`），差异化改写 `/chinese-gender-calendar-2026/` 与 `2027` 正文以降低重复度，更新标题、页脚版权 `2026-2027` 及页面真实 `Updated` 日期；修正 `Article` / `AboutPage` / `WebApplication` 结构化数据与对应论文 `citation`。
+- **Vercel Cost Guard**：保持纯静态架构（`framework: null`、`dist`、`npm run build:verified`），0 Functions、0 运行时图片转换、0 新增图片/第三方依赖；静态 CDN 请求与流量额度以实际账号面板为准，不从源码推断零成本。
+
 ## 2026-10-11 GA4 已上线
 
 功能提交 [`1ff48cc`](https://github.com/BogerHou/chinesegenderpredictor/commit/1ff48cc3dd38a8b862c1abb579401c76c1371cb8) 已发布：[GitHub CI](https://github.com/BogerHou/chinesegenderpredictor/actions/runs/38107221809) 成功，[Vercel](https://vercel.com/simonhou/chinesegenderpredictor/53ukq6vk4iUyYfqYKPFRTq3piUYZ) 状态 success。正式域名 20/20 检查通过，50 项静态资源可用，11 页 HTML 及 CSS／client.js 共 13 项响应与本地构建一致；默认 Vercel 项目域名仍 404。

@@ -99,5 +99,5 @@ export function oldWivesTalesBody(){return `
   <li>${cite('calendar','Villamor E and colleagues. Chinese lunar-calendar study')}. <em>Paediatric and Perinatal Epidemiology</em>, 2010;24(4):398-400. PMID 20618730.</li>
   <li>${cite('glow','Cleveland Clinic: Pregnancy glow')}, December 6, 2023. ${cite('cravings','NHS: Week 5 pregnancy guide')}. ${cite('scan','NHS: Ultrasound scans in pregnancy')}, last reviewed November 13, 2023.</li>
 </ul>
-<p class="updated">Sources checked October 9, 2026. This page has not been reviewed or endorsed by a medical professional. <a href="/about/">About the site and corrections</a> · <a href="/terms/">Printable use terms</a>.</p>
+<p class="updated">Sources checked December 23, 2026. This page has not been reviewed or endorsed by a medical professional. <a href="/about/">About the site and corrections</a> · <a href="/terms/">Printable use terms</a>.</p>
 `;}

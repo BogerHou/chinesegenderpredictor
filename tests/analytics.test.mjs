@@ -67,7 +67,9 @@ test('acceptance queues one sanitized page view and refuses advertising permissi
   assert.equal(config.send_page_view,false);assert.equal(config.allow_google_signals,false);assert.equal(config.allow_ad_personalization_signals,false);
   const globals=commands.find(([command,fields])=>command==='set'&&typeof fields==='object')[1];assert.equal(globals.page_location,config.page_location);assert.equal(globals.page_referrer,config.page_referrer);
   for(const parameter of ['campaign_id','campaign_name','campaign_source','campaign_medium','campaign_content','campaign_term']){
-    assert.equal(globals[parameter],'');assert.equal(config[parameter],'');assert.equal(events[0][2][parameter],'');
+    assert.equal(Object.hasOwn(globals,parameter),false);
+    assert.equal(Object.hasOwn(config,parameter),false);
+    assert.equal(Object.hasOwn(events[0][2],parameter),false);
   }
   for(const [,command,permissions] of commands.filter(([command])=>command==='consent')){
     assert.equal(permissions.ad_storage,'denied');assert.equal(permissions.ad_user_data,'denied');assert.equal(permissions.ad_personalization,'denied');

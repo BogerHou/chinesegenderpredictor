@@ -100,13 +100,15 @@ export function conceptionWindows(birth, year = 2026) {
     try {
       const { age } = lunarAge(birth, m.start);
       const code = CHART[age]?.[m.month - 1];
+      if (!code) return null;
       return {
+        lunarYear: m.year,
         month: m.month,
         leap: m.leap,
         start: m.start,
         end: m.end,
         age,
-        prediction: code === 'B' ? 'Boy' : code === 'G' ? 'Girl' : null
+        prediction: code === 'B' ? 'Boy' : 'Girl'
       };
     } catch {
       return null;

@@ -279,7 +279,22 @@ test('conception windows compute monthly predictions across the target year', ()
     assert.ok(['Boy', 'Girl'].includes(win.prediction));
     assert.ok(win.start && win.end);
     assert.ok(win.month >= 1 && win.month <= 12);
+    assert.ok(Number.isInteger(win.lunarYear));
   }
+  const preCny2026 = windows2026.filter(w => w.lunarYear < 2026);
+  const postCny2026 = windows2026.filter(w => w.lunarYear === 2026);
+  assert.ok(preCny2026.length > 0 && preCny2026.every(w => w.age === 31));
+  assert.ok(postCny2026.length >= 10 && postCny2026.every(w => w.age === 32));
+  assert.equal(postCny2026[0].start, '2026-02-17');
+
+  const windows2027 = conceptionWindows('1995-06-15', 2027);
+  const preCny2027 = windows2027.filter(w => w.lunarYear < 2027);
+  const postCny2027 = windows2027.filter(w => w.lunarYear === 2027);
+  assert.ok(preCny2027.length > 0 && preCny2027.every(w => w.age === 32));
+  assert.ok(postCny2027.length >= 10 && postCny2027.every(w => w.age === 33));
+  assert.equal(postCny2027[0].start, '2027-02-06');
+
+  assert.deepEqual(conceptionWindows('2015-06-15', 2026), []);
 });
 
 test('2028 calendar months include leap month 5 and cover 366 days', () => {

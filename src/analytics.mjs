@@ -8,8 +8,6 @@ const routes=new Set([
 ]);
 const controllers=new WeakMap();
 const denied={analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
-// Explicit campaign fields override URL-based UTM attribution; arbitrary query values stay private.
-const campaign={campaign_id:'',campaign_name:'',campaign_source:'',campaign_medium:'',campaign_content:'',campaign_term:''};
 
 export function analyticsPageLocation(value){
   try{
@@ -100,18 +98,19 @@ export function initAnalytics({window=globalThis.window,document=globalThis.docu
     window.dataLayer=Array.isArray(window.dataLayer)?window.dataLayer:[];
     window.gtag=function(){window.dataLayer.push(arguments);};
     const page={page_location:pageLocation,page_referrer:analyticsReferrer(document.referrer),page_title:document.title};
-    // Set these globally so GA's automatic session/engagement events also use sanitized URLs.
+    // Set sanitized page metadata globally so GA's automatic session/engagement events omit query strings.
+    // Omit campaign_* fields so GA4 preserves natural organic and referral attribution.
     window.gtag('consent','default',{...denied});
-    window.gtag('set',{...page,...campaign});
+    window.gtag('set',{...page});
     window.gtag('set','ads_data_redaction',true);
     window.gtag('set','url_passthrough',false);
     window.gtag('consent','update',{...denied,analytics_storage:'granted'});
     window.gtag('js',new Date());
     window.gtag('config',measurementId,{
-      ...page,...campaign,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,
+      ...page,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,
       cookie_domain:'chinesegenderpredictor.net',cookie_path:'/',cookie_flags:'SameSite=Lax;Secure'
     });
-    window.gtag('event','page_view',{...page,...campaign,send_to:measurementId});
+    window.gtag('event','page_view',{...page,send_to:measurementId});
     script=document.createElement('script');
     script.async=true;
     script.referrerPolicy='origin';
